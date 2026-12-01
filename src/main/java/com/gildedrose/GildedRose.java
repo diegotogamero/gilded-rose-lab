@@ -5,84 +5,59 @@ class GildedRose {
 
     public GildedRose(Item[] items) {
         this.items = items;
-        
     }
 
     public void updateQuality() {
-
-    for (int i = 0; i < items.length; i++) {
-        switch (items[i].name) {
-            case "Aged Brie": //Switch de un solo case
-                if (items[i].quality < 50) {
-                    items[i].quality = items[i].quality + 2;
-                }else if (items[i].quality == 50) items[i].quality += 1;
-                break;
-        
-            default:
-                break;
-        }
-    }    
         for (int i = 0; i < items.length; i++) {
-            if (!items[i].name.equals("Backstage passes to a TAFKAL80ETC concert")) {
-                if (items[i].quality > 0) {
-                    if (!items[i].name.equals("Sulfuras, Hand of Ragnaros")) {
-                        items[i].quality = items[i].quality - 1;
-                    }
-                }
-            } else {
-                if (items[i].quality < 50) {
-                    items[i].quality = items[i].quality + 1;
-
-                    if (items[i].name.equals("Backstage passes to a TAFKAL80ETC concert")) {
-                        if (items[i].sellIn < 11) {
-                            if (items[i].quality < 50) {
-                                items[i].quality = items[i].quality + 1;
-                            }
-                        }
-
-                        if (items[i].sellIn < 6) {
-                            if (items[i].quality < 50) {
-                                items[i].quality = items[i].quality + 1;
-                            }
-                        }
-                    }
-                }
+            if (items[i].name.equals("Sulfuras, Hand of Ragnaros")) {
+                continue;
             }
 
-        }
+            switch (items[i].name) {
+                case "Aged Brie":
+                    increaseQuality(items[i], 1);
+                    break;
 
-        updateSellIn();
-    
+                case "Backstage passes to a TAFKAL80ETC concert":
+                    increaseQuality(items[i], 1);
+                    if (items[i].sellIn < 11) {
+                        increaseQuality(items[i], 1);
+                    }
+                    if (items[i].sellIn < 6) {
+                        increaseQuality(items[i], 1);
+                    }
+                    break;
 
-
-    }
-
-    public void updateSellIn() {
-
-        for (int i = 0; i < items.length; i++) {
-            if (!items[i].name.equals("Sulfuras, Hand of Ragnaros")) {
-                items[i].sellIn = items[i].sellIn - 1;
+                default:
+                    decreaseQuality(items[i], 1);
+                    break;
             }
+
+            items[i].sellIn = items[i].sellIn - 1;
 
             if (items[i].sellIn < 0) {
-                if (!items[i].name.equals("Aged Brie")) {
-                    if (!items[i].name.equals("Backstage passes to a TAFKAL80ETC concert")) {
-                        if (items[i].quality > 0) {
-                            if (!items[i].name.equals("Sulfuras, Hand of Ragnaros")) {
-                                items[i].quality = items[i].quality - 1;
-                            }
-                        }
-                    } else {
-                        items[i].quality = items[i].quality - items[i].quality;
-                    }
-                } else {
-                    if (items[i].quality < 50) {
-                        items[i].quality = items[i].quality + 1;
-                    }
+                switch (items[i].name) {
+                    case "Aged Brie":
+                        increaseQuality(items[i], 1);
+                        break;
+
+                    case "Backstage passes to a TAFKAL80ETC concert":
+                        items[i].quality = 0;
+                        break;
+
+                    default:
+                        decreaseQuality(items[i], 1);
+                        break;
                 }
             }
         }
-
     }
 
+    private void increaseQuality(Item item, int amount) {
+        item.quality = Math.min(50, item.quality + amount);
+    }
+
+    private void decreaseQuality(Item item, int amount) {
+        item.quality = Math.max(0, item.quality - amount);
+    }
 }
